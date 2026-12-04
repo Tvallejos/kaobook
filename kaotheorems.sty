@@ -37,6 +37,40 @@
 %	STYLE DEFINITIONS
 %----------------------------------------------------------------------------------------
 
+% ---------------------------------------------------------------------
+% Forward-compatibility fix for LaTeX kernels dated 2025-12-31 or later
+% (shipped starting with TeX Live 2026), which caused every \declaretheorem
+% using sibling=/numberlike=/sharenumber= below (proposition, lemma,
+% corollary, ...) to abort with:
+%   ! LaTeX Error: Command \c@proposition already defined.
+%
+% As of that kernel release, LaTeX gained native counter-alias support
+% (\newcounteralias) and its "first aid" compatibility layer patches
+% amsthm's own \@ynthm (the \newtheorem{env}[sibling]{Title} form) to
+% register the shared counter through it. thmtools, however, still ships
+% its own older aliasing code (aliasctr.sty) that already performs the
+% very same aliasing whenever sibling=/numberlike=/sharenumber= is used,
+% and it runs first. By the time amsthm's kernel-patched \@ynthm then
+% tries to alias the same counter a second time, \c@<env> already exists
+% and the kernel refuses to redefine it, aborting the build.
+%
+% There is no released fix from thmtools as of this writing (see
+% https://github.com/fmarotta/kaobook/issues/315 and
+% https://github.com/AlexandraSloan3/kaonotes/issues/1), so we make the
+% kernel's own \newcounteralias idempotent: if the target counter was
+% already aliased by thmtools (the common case here), the kernel's
+% second attempt simply does nothing instead of erroring. On LaTeX
+% kernels that predate this feature (TeX Live 2025 and earlier),
+% \newcounteralias does not exist and this whole block is a no-op, so
+% the fix is fully backward compatible.
+\@ifundefined{newcounteralias}{}{%
+    \let\kaotheorems@orig@newcounteralias\newcounteralias
+    \renewcommand*\newcounteralias[2]{%
+        \@ifundefined{c@#1}{\kaotheorems@orig@newcounteralias{#1}{#2}}{}%
+    }%
+}
+% ---------------------------------------------------------------------
+
 \ifkaotheorems@framed% Define the style of the mdframed boxes for theorems
 	\RequirePackage[most]{tcolorbox}
 
