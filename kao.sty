@@ -16,11 +16,13 @@
 \RequirePackage{kvoptions} % Handle package options
 \RequirePackage{etoolbox} % Easy programming to modify TeX stuff
 \RequirePackage{calc} % Make calculations
-\RequirePackage[usenames,dvipsnames,table]{xcolor} % Colours
+% \RequirePackage[usenames,dvipsnames,table]{xcolor} % Colours
+\RequirePackage[dvipsnames,table]{xcolor}
 \RequirePackage{iftex} % Check whether XeTeX is being used
 \RequirePackage{xifthen} % Easy conditionals
 \RequirePackage{options} % Manage class options
 \RequirePackage{xparse} % Parse arguments for macros
+\RequirePackage{letltxmacro}
 \RequirePackage{xpatch} % Patch LaTeX code in external packages
 \RequirePackage{xstring} % Parse strings
 \RequirePackage{afterpage} % Run commands after specific pages
@@ -649,51 +651,53 @@
 
 % Detect whether there is a caption in the current environment by switching the kaocaption toggle when \caption is called. If there is no caption, reset the floatsetup. Without this fix, the floatrow package will align the environment to the main text if there is a caption, but to the margin if there is no caption.
 \newtoggle{kaocaption}
+% Save the current definition of \caption at begin document, then locally wrap it inside figure/table environments.
+\AtBeginDocument{\LetLtxMacro\kao@origcaption\caption}
 \AtBeginEnvironment{figure}{%
-	\let\oldcaption\caption%
-	\RenewDocumentCommand{\caption}{s o m}{%
-		\IfBooleanTF{#1}{%
-			\oldcaption*{#3}%
-		}{%
-			\IfValueTF{#2}{%
-				\oldcaption[#2]{#3}%
-			}{%
-				\oldcaption{#3}%
-			}%
-		}%
-		\toggletrue{kaocaption}%
-	}%
+  % Locally redefine \caption to call the saved original and set the toggle when used.
+  \RenewDocumentCommand{\caption}{s o m}{%
+    \IfBooleanTF{#1}{%
+      \kao@origcaption*{#3}%
+    }{%
+      \IfValueTF{#2}{%
+        \kao@origcaption[#2]{#3}%
+      }{%
+        \kao@origcaption{#3}%
+      }%
+    }%
+    \toggletrue{kaocaption}%
+  }%
+
 }
 \AtEndEnvironment{figure}{%
-	\iftoggle{kaocaption}{%
-	}{%
-		\RawFloats%
-		\centering%
-	}%
-	\togglefalse{kaocaption}%
+    \iftoggle{kaocaption}{%
+  }{%
+    \RawFloats%
+    \centering%
+  }%
+  \togglefalse{kaocaption}%
 }
 \AtBeginEnvironment{table}{%
-	\let\oldcaption\caption%
-	\RenewDocumentCommand{\caption}{s o m}{%
-		\IfBooleanTF{#1}{%
-			\oldcaption*{#3}%
-		}{%
-			\IfValueTF{#2}{%
-				\oldcaption[#2]{#3}%
-			}{%
-				\oldcaption{#3}%
-			}%
-		}%
-		\toggletrue{kaocaption}%
-	}%
+    \RenewDocumentCommand{\caption}{s o m}{%
+    \IfBooleanTF{#1}{%
+      \kao@origcaption*{#3}%
+    }{%
+      \IfValueTF{#2}{%
+        \kao@origcaption[#2]{#3}%
+      }{%
+        \kao@origcaption{#3}%
+      }%
+    }%
+    \toggletrue{kaocaption}%
+  }%
 }
 \AtEndEnvironment{table}{%
-	\iftoggle{kaocaption}{%
-	}{%
-		\RawFloats%
-		\centering%
-	}%
-	\togglefalse{kaocaption}%
+  \iftoggle{kaocaption}{%
+  }{%
+    \RawFloats%
+    \centering%
+  }%
+  \togglefalse{kaocaption}%
 }
 
 % Change the formatting of the captions
