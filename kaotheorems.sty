@@ -71,6 +71,8 @@
 }
 % ---------------------------------------------------------------------
 
+\def\theoremname{}
+
 \ifkaotheorems@framed% Define the style of the mdframed boxes for theorems
 	\RequirePackage[most]{tcolorbox}
 
@@ -284,7 +286,8 @@
 		%headfont=\normalfont\bfseries,%\scshape,
 		%notefont=\normalfont, notebraces={ (}{)},
 		bodyfont=\normalfont\itshape,
-		%headformat={\NAME\space\NUMBER\space\NOTE},
+		% headformat={\NAME\space\NUMBER\space\NOTE},
+		headformat={\coqlink[\theoremname]{\NAME\space\NUMBER\space{\ifthenelse{\equal{\theoremname}{}}{}{ \includegraphics[height=0.8em]{\coqthmimage.png}}}}\space\NOTE},
 		headpunct={},
 		%postheadspace={.5em plus .1em minus .1em},
 		%prefoothook={\hfill\qedsymbol}
