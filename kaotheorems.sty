@@ -322,6 +322,7 @@
 		%bodyfont=\normalfont,
 		%headformat={\footnotesize$\triangleright$\space\normalsize\NAME\space\NUMBER\space\NOTE},
 		%headformat={\NAME\space\NUMBER\space\NOTE},
+		headformat={\coqlink[\theoremname]{\NAME\space\NUMBER\space{\ifthenelse{\equal{\theoremname}{}}{}{ \includegraphics[height=0.8em]{\coqthmimage.png}}}}\space\NOTE},
 		headpunct={},
 		%postheadspace={.5em plus .1em minus .1em},
 		%refname={theorem,theorems},
@@ -334,6 +335,7 @@
 		%notefont=\normalfont, notebraces={ (}{)},
 		%bodyfont=\normalfont,
 		%headformat={\NAME\space\NUMBER\space\NOTE},
+		headformat={\coqlink[\theoremname]{\NAME\space\NUMBER\space{\ifthenelse{\equal{\theoremname}{}}{}{ \includegraphics[height=0.8em]{\coqthmimage.png}}}}\space\NOTE},
 		headpunct={},
 		%postheadspace={.5em plus .1em minus .1em},
 		%prefoothook={\hfill\qedsymbol}
